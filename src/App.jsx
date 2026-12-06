@@ -1,10 +1,13 @@
+import Navbar from "./components/Navbar";
+
+import React from "react";
 
 function App() {
   return (
-    <>
-       <h1>Hello Darakhsahan Fatma</h1>
-    </>
-  )
+      <>
+          <Navbar />
+      </>
+  );
 }
 
-export default App
+export default App;
