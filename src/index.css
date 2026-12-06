@@ -1,4 +1,22 @@
 @import "tailwindcss";
-@plugin "daisyui" {
-  themes: light --default, dark --prefersdark;
+@plugin "daisyui";
+
+@plugin "daisyui/theme" {
+  name: "devtinder";
+  default: true;
+  color-scheme: dark;
+
+  --color-base-100: #171B2D;
+  --color-base-200: #252B40;
+  --color-base-300: #343B54;
+  --color-base-content: #F5F3FA;
+
+  --color-primary: #9B7AE8;
+  --color-primary-content: #171B2D;
+
+  --color-secondary: #F0A6C8;
+  --color-secondary-content: #171B2D;
+
+  --color-accent: #A5B4FC;
+  --color-neutral: #252B40;
 }
