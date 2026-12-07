@@ -19,8 +19,6 @@ const Login = () => {
       
     
         try {
-            console.log("API calling...");
-    
             const response = await axiosClient.post("/login", {
                 emailId,
                 password

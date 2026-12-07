@@ -3,12 +3,13 @@ import { useSelector, useDispatch } from "react-redux";
 import { Link } from "react-router-dom";
 import { FaMoon, FaSun } from "react-icons/fa";
 import { toggleTheme } from "../utils/themeSlice";
+import Profile from "../pages/Profile";
 
 const Navbar = () => {
   const user = useSelector((store) => store.user);
   const dispatch = useDispatch();
 
-const theme = useSelector((store) => store.theme.mode);
+  const theme = useSelector((store) => store.theme.mode);
 
 
   return (
@@ -35,15 +36,15 @@ const theme = useSelector((store) => store.theme.mode);
 
           {/* User Profile Dropdown */}
           {/* Dark / Light Mode Toggle */}
-<div className="flex-none mx-2">
-  <button
-    onClick={() => dispatch(toggleTheme())}
-    className="btn btn-ghost btn-circle text-xl"
-    title="Toggle Theme"
-  >
-    {theme === "light" ? <FaMoon /> : <FaSun />}
-  </button>
-</div>
+          <div className="flex-none mx-2">
+            <button
+              onClick={() => dispatch(toggleTheme())}
+              className="btn btn-ghost btn-circle text-xl"
+              title="Toggle Theme"
+            >
+              {theme === "light" ? <FaMoon /> : <FaSun />}
+            </button>
+          </div>
           <div className="flex-none">
             <div className="dropdown dropdown-end mx-3">
 
