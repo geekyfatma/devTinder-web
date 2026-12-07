@@ -3,15 +3,32 @@ import { useSelector, useDispatch } from "react-redux";
 import { Link } from "react-router-dom";
 import { FaMoon, FaSun } from "react-icons/fa";
 import { toggleTheme } from "../utils/themeSlice";
+import axiosClient from "../utils/axiosClient";
+import { removeUser } from "../utils/userSlice";
 import Profile from "../pages/Profile";
-
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 const Navbar = () => {
   const user = useSelector((store) => store.user);
   const dispatch = useDispatch();
-
   const theme = useSelector((store) => store.theme.mode);
+  const [isLoading, setIsLoading] = useState(false);
+  const navigate = useNavigate();
 
+  const handleLogout = async () => {
+    try {
+      setIsLoading(true);
+      await axiosClient.post("/logout", {});
 
+      dispatch(removeUser());
+      return  navigate("/login");
+
+    } catch(err) {
+      console.log("Logout Error:", err.response?.data?.message || err.message);
+  } finally {
+      setIsLoading(false);
+    }
+  };
   return (
     <div className="navbar bg-base-200 shadow-lg px-4 sticky top-0 z-50">
 
@@ -78,8 +95,12 @@ const Navbar = () => {
                 <div className="divider my-1"></div>
 
                 <li>
-                  <button className="text-error">
-                    Logout
+                  <button
+                    className="text-error"
+                    onClick={handleLogout}
+                    disabled={isLoading}
+                  >
+                    {isLoading ? "Logging out..." : "Logout"}
                   </button>
                 </li>
               </ul>

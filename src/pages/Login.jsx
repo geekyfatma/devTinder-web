@@ -7,30 +7,40 @@ import { useNavigate } from "react-router-dom";
 const Login = () => {
     const [emailId, setEmailId] = useState("aamir2@gmail.com")
     const [password, setPassword] = useState("Aamir@12345")
+    const [errorMessage, setErrorMessage] = useState("");
+    const [successMessage, setSuccessMessage] = useState("");
     const [isLoading, setIsLoading] = useState(false);
     const dispatch = useDispatch()
     const navigate = useNavigate();
 
-   
+
     const handleLogin = async (e) => {
-        
+
         e.preventDefault();
         setIsLoading(true);
-      
-    
+        setErrorMessage("");
+        setSuccessMessage("");
+
+
         try {
             const response = await axiosClient.post("/login", {
                 emailId,
                 password
             });
-    
+
             console.log(response.data);
+            setSuccessMessage("Login successful!");
             dispatch(addUser(response.data))
             navigate("/feed");
-    
+
         } catch (err) {
-            console.log("Login error:", err.response?.data || err.message);
-    
+            console.log("Full Error:", err.response?.data);
+        
+            setErrorMessage(
+                err.response?.data?.message || err.response?.data?.error || err.message
+            );
+        
+
         } finally {
             setIsLoading(false);
         }
@@ -109,6 +119,17 @@ const Login = () => {
                                 onChange={(e) => setPassword(e.target.value)}
                             />
                         </div>
+                        {errorMessage && (
+                            <div className="alert alert-error">
+                                {errorMessage}
+                            </div>
+                        )}
+
+                        {successMessage && (
+                            <div className="alert alert-success">
+                                {successMessage}
+                            </div>
+                        )}
 
                         <div className="flex justify-between items-center text-sm">
                             <label className="flex items-center gap-2 cursor-pointer">
