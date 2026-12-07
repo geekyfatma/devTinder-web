@@ -1,29 +1,38 @@
-import { BrowserRouter, Route, Routes } from "react-router-dom";
-
 
 import React from "react";
+import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { Provider, useSelector } from "react-redux";
+
 import Body from "./layouts/Body";
 import Login from "./pages/Login";
-function App() {
+import Feed from "./pages/Feed";
+import appStore from "./utils/appStore";
+
+const AppContent = () => {
+
+  const theme = useSelector((store) => store.theme.mode);
+
   return (
-    <>
+    <div data-theme={`devtinder-${theme}`} className="min-h-screen">
+
       <BrowserRouter>
         <Routes>
-          <Route
-            path="/"
-            element={<Body />}
-          >
-            <Route
-              path="/login"
-              element={<Login />}
-            >
-            </Route>
-
+          <Route path="/" element={<Body />}>
+            <Route path="feed" element={<Feed />} />
+            <Route path="login" element={<Login />} />
           </Route>
         </Routes>
       </BrowserRouter>
 
-    </>
+    </div>
+  );
+};
+
+function App() {
+  return (
+    <Provider store={appStore}>
+      <AppContent />
+    </Provider>
   );
 }
 
