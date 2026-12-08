@@ -1,11 +1,12 @@
 
 import React, { useState, useEffect } from "react";
-import UserCard from "./UserCard";
+import { useDispatch } from "react-redux";
 import axiosClient from "../utils/axiosClient";
 import { addUser } from "../utils/userSlice";
-import { useDispatch } from "react-redux";
 
 const EditProfile = ({ user }) => {
+    const dispatch = useDispatch();
+
     const [formData, setFormData] = useState({
         firstName: "",
         lastName: "",
@@ -13,9 +14,15 @@ const EditProfile = ({ user }) => {
         gender: "",
         about: "",
         photoUrl: "",
-        skills: ""
+        skills: "",
     });
 
+    const [selectedImage, setSelectedImage] = useState(null);
+    const [message, setMessage] = useState("");
+    const [error, setError] = useState("");
+    const [isLoading, setIsLoading] = useState(false);
+
+    // Load existing user data
     useEffect(() => {
         if (user) {
             setFormData({
@@ -25,18 +32,12 @@ const EditProfile = ({ user }) => {
                 gender: user.gender || "",
                 about: user.about || "",
                 photoUrl: user.photoUrl || "",
-                skills: user.skills?.join(", ") || ""
+                skills: user.skills?.join(", ") || "",
             });
         }
     }, [user]);
 
-
-
-    const [message, setMessage] = useState("");
-    const [error, setError] = useState("");
-    const dispatch = useDispatch();
-    const [selectedImage, setSelectedImage] = useState(null);
-
+    // Handle input changes
     const handleChange = (e) => {
         const { name, value } = e.target;
 
@@ -46,62 +47,80 @@ const EditProfile = ({ user }) => {
         }));
 
         setMessage("");
+        setError("");
     };
 
-    // const handleSubmit = (e) => {
-    //     e.preventDefault();
+    // Handle image selection
+    const handleImageChange = (e) => {
+        const file = e.target.files?.[0];
 
-    //     // Abhi backend API connect karenge.
-    //     setMessage("Profile details are ready to save!");
-    // };
+        if (!file) return;
 
+        if (!file.type.startsWith("image/")) {
+            setError("Please select a valid image.");
+            return;
+        }
+
+        setSelectedImage(file);
+        setMessage("");
+        setError("");
+    };
+
+    // Handle profile update
     const handleSubmit = async (e) => {
         e.preventDefault();
 
         try {
+            setIsLoading(true);
+            setError("");
+            setMessage("");
+
             const updatedData = {
                 ...formData,
+                age: formData.age ? Number(formData.age) : undefined,
                 skills: formData.skills
                     .split(",")
                     .map((skill) => skill.trim())
                     .filter(Boolean),
             };
 
-            console.log("Sending data:", updatedData);
+            // Remove age if empty
+            if (updatedData.age === undefined) {
+                delete updatedData.age;
+            }
 
             const response = await axiosClient.patch(
                 "/profile/edit",
                 updatedData
             );
 
-            console.log("API response:", response.data);
+            // Adjust according to your backend response
+            const updatedUser = response.data.data;
 
-            dispatch(addUser(response?.data?.data));
+            dispatch(addUser(updatedUser));
 
+            setFormData((prev) => ({
+                ...prev,
+                ...updatedUser,
+                skills: updatedUser.skills?.join(", ") || "",
+            }));
+
+            setSelectedImage(null);
             setMessage("Profile updated successfully!");
-            setError("");
-        } catch (error) {
-            console.log("Update error:", error.response?.data || error);
-            setError(error.response?.data?.message || error.message);
-            setMessage("");
+
+        } catch (err) {
+            console.log("Profile update error:", err.response?.data || err);
+
+            setError(
+                err.response?.data?.message ||
+                "Unable to update profile. Please try again."
+            );
+        } finally {
+            setIsLoading(false);
         }
     };
-    const handleImageChange = (e) => {
-        const file = e.target.files[0];
-    
-        if (!file) return;
-    
-        setSelectedImage(file);
-    
-        const reader = new FileReader();
-    
-        reader.onloadend = () => {
-            localStorage.setItem("profileImage", reader.result);
-        };
-    
-        reader.readAsDataURL(file);
-    };
 
+    // Reset form
     const handleReset = () => {
         if (user) {
             setFormData({
@@ -111,7 +130,7 @@ const EditProfile = ({ user }) => {
                 gender: user.gender || "",
                 about: user.about || "",
                 photoUrl: user.photoUrl || "",
-                skills: user.skills?.join(", ") || ""
+                skills: user.skills?.join(", ") || "",
             });
         }
 
@@ -120,10 +139,15 @@ const EditProfile = ({ user }) => {
         setError("");
     };
 
+    const imagePreview = selectedImage
+        ? URL.createObjectURL(selectedImage)
+        : formData.photoUrl;
+
     return (
-        <div className="min-h-screen bg-base-400 px-4 py-10">
+        <div className="min-h-screen bg-base-200 px-4 py-10">
             <div className="max-w-5xl mx-auto">
 
+                {/* Page Heading */}
                 <div className="mb-8">
                     <h1 className="text-3xl md:text-4xl font-bold">
                         Edit Profile
@@ -137,17 +161,18 @@ const EditProfile = ({ user }) => {
                 <form onSubmit={handleSubmit}>
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
 
-                        {/* Left Profile Card */}
+                        {/* Profile Preview */}
                         <div className="md:col-span-1">
                             <div className="card bg-base-100 shadow-xl">
                                 <div className="card-body items-center text-center">
 
                                     <div className="avatar">
                                         <div className="w-36 rounded-full ring ring-primary ring-offset-base-100 ring-offset-4">
-                                            {selectedImage ? (
-                                                <img src={URL.createObjectURL(selectedImage)} alt="Profile" />
-                                            ) : formData.photoUrl ? (
-                                                <img src={formData.photoUrl} alt="Profile" />
+                                            {imagePreview ? (
+                                                <img
+                                                    src={imagePreview}
+                                                    alt="Profile"
+                                                />
                                             ) : (
                                                 <div className="bg-primary/10 w-full h-full flex items-center justify-center text-5xl">
                                                     👤
@@ -175,15 +200,36 @@ const EditProfile = ({ user }) => {
                                         </h3>
 
                                         <p className="text-sm text-base-content/60 break-words">
-                                            {formData.about || "Your bio will appear here."}
+                                            {formData.about ||
+                                                "Your bio will appear here."}
                                         </p>
+                                    </div>
+
+                                    <div className="w-full text-left mt-4">
+                                        <h3 className="font-semibold mb-2">
+                                            Skills
+                                        </h3>
+
+                                        <div className="flex flex-wrap gap-2">
+                                            {formData.skills
+                                                .split(",")
+                                                .filter((skill) => skill.trim())
+                                                .map((skill, index) => (
+                                                    <span
+                                                        key={index}
+                                                        className="badge badge-primary badge-outline"
+                                                    >
+                                                        {skill.trim()}
+                                                    </span>
+                                                ))}
+                                        </div>
                                     </div>
 
                                 </div>
                             </div>
                         </div>
 
-                        {/* Right Edit Form */}
+                        {/* Edit Form */}
                         <div className="md:col-span-2">
                             <div className="card bg-base-100 shadow-xl">
                                 <div className="card-body">
@@ -192,70 +238,64 @@ const EditProfile = ({ user }) => {
                                         Personal Information
                                     </h2>
 
-                                    {/* First & Last Name */}
+                                    {/* First and Last Name */}
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
 
                                         <div>
                                             <label className="label">
-                                                <span className="label-text font-semibold">
-                                                    First Name
-                                                </span>
+                                                First Name
                                             </label>
 
                                             <input
                                                 type="text"
                                                 name="firstName"
-                                                placeholder="Enter first name"
                                                 value={formData.firstName}
                                                 onChange={handleChange}
+                                                placeholder="Enter first name"
                                                 className="input input-bordered w-full"
+                                                required
                                             />
                                         </div>
 
                                         <div>
                                             <label className="label">
-                                                <span className="label-text font-semibold">
-                                                    Last Name
-                                                </span>
+                                                Last Name
                                             </label>
 
                                             <input
                                                 type="text"
                                                 name="lastName"
-                                                placeholder="Enter last name"
                                                 value={formData.lastName}
                                                 onChange={handleChange}
+                                                placeholder="Enter last name"
                                                 className="input input-bordered w-full"
                                             />
                                         </div>
+
                                     </div>
 
-                                    {/* Age & Gender */}
+                                    {/* Age and Gender */}
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
 
                                         <div>
                                             <label className="label">
-                                                <span className="label-text font-semibold">
-                                                    Age
-                                                </span>
+                                                Age
                                             </label>
 
                                             <input
                                                 type="number"
                                                 name="age"
                                                 min="18"
-                                                placeholder="Enter age"
                                                 value={formData.age}
                                                 onChange={handleChange}
+                                                placeholder="Enter age"
                                                 className="input input-bordered w-full"
                                             />
                                         </div>
 
                                         <div>
                                             <label className="label">
-                                                <span className="label-text font-semibold">
-                                                    Gender
-                                                </span>
+                                                Gender
                                             </label>
 
                                             <select
@@ -264,14 +304,29 @@ const EditProfile = ({ user }) => {
                                                 onChange={handleChange}
                                                 className="select select-bordered w-full"
                                             >
-                                                <option value="">Select Gender</option>
-                                                <option value="Male">Male</option>
-                                                <option value="Female">Female</option>
-                                                <option value="Other">Other</option>
+                                                <option value="">
+                                                    Select Gender
+                                                </option>
+                                                <option value="Male">
+                                                    Male
+                                                </option>
+                                                <option value="Female">
+                                                    Female
+                                                </option>
+                                                <option value="Other">
+                                                    Other
+                                                </option>
                                             </select>
                                         </div>
+
                                     </div>
-                                    <div className="grid grid-cols-1 md:grid-cols-q gap-4">
+
+                                    {/* Profile Image */}
+                                    <div>
+                                        <label className="label">
+                                            Profile Image
+                                        </label>
+
                                         <input
                                             type="file"
                                             accept="image/*"
@@ -280,12 +335,29 @@ const EditProfile = ({ user }) => {
                                         />
                                     </div>
 
+                                    {/* Photo URL */}
+                                    <div>
+                                        <label className="label">
+                                            Profile Image URL
+                                        </label>
+
+                                        <input
+                                            type="url"
+                                            name="photoUrl"
+                                            value={formData.photoUrl}
+                                            onChange={(e) => {
+                                                handleChange(e);
+                                                setSelectedImage(null);
+                                            }}
+                                            placeholder="Enter image URL"
+                                            className="input input-bordered w-full"
+                                        />
+                                    </div>
+
                                     {/* About */}
                                     <div>
                                         <label className="label">
-                                            <span className="label-text font-semibold">
-                                                About Me
-                                            </span>
+                                            About Me
                                         </label>
 
                                         <textarea
@@ -300,9 +372,7 @@ const EditProfile = ({ user }) => {
                                     {/* Skills */}
                                     <div>
                                         <label className="label">
-                                            <span className="label-text font-semibold">
-                                                Interests & Skills
-                                            </span>
+                                            Interests & Skills
                                         </label>
 
                                         <input
@@ -310,24 +380,36 @@ const EditProfile = ({ user }) => {
                                             name="skills"
                                             value={formData.skills}
                                             onChange={handleChange}
-                                            placeholder="React, JavaScript, Music, Travel..."
+                                            placeholder="React, JavaScript, Node.js..."
                                             className="input input-bordered w-full"
                                         />
+
+                                        <p className="text-xs text-base-content/50 mt-1">
+                                            Separate skills using commas.
+                                        </p>
                                     </div>
 
-                                    {/* Message */}
+                                    {/* Success Message */}
                                     {message && (
                                         <div className="alert alert-success mt-3">
                                             <span>{message}</span>
                                         </div>
                                     )}
 
-                                    {/* Buttons */}
+                                    {/* Error Message */}
+                                    {error && (
+                                        <div className="alert alert-error mt-3">
+                                            <span>{error}</span>
+                                        </div>
+                                    )}
+
+                                    {/* Action Buttons */}
                                     <div className="flex flex-wrap justify-end gap-3 mt-6">
 
                                         <button
                                             type="button"
                                             onClick={handleReset}
+                                            disabled={isLoading}
                                             className="btn btn-ghost"
                                         >
                                             Reset
@@ -335,10 +417,12 @@ const EditProfile = ({ user }) => {
 
                                         <button
                                             type="submit"
+                                            disabled={isLoading}
                                             className="btn btn-primary px-8"
-
                                         >
-                                            Save Profile
+                                            {isLoading
+                                                ? "Saving..."
+                                                : "Save Profile"}
                                         </button>
 
                                     </div>
@@ -350,8 +434,6 @@ const EditProfile = ({ user }) => {
                     </div>
                 </form>
             </div>
-
-
         </div>
     );
 };

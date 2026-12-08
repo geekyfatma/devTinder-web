@@ -10,6 +10,7 @@ import Profile from "./pages/Profile";
 import appStore from "./utils/appStore";
 import Connection from "./pages/Connection";
 import Request from "./pages/Request";
+import Signup from "./pages/Signup";
 
 const AppContent = () => {
     const theme = useSelector((store) => store.theme.mode);
@@ -19,17 +20,25 @@ const AppContent = () => {
             data-theme={`devtinder-${theme}`}
             className="min-h-screen bg-base-100 text-base-content"
         >
-            <BrowserRouter>
-                <Routes>
-                    <Route path="/" element={<Body />}>
-                        <Route path="feed" element={<Feed />} />
-                        <Route path="login" element={<Login />} />
-                        <Route path="profile" element={<Profile />} />
-                        <Route path="connection" element={<Connection />} />
-                        <Route path="request" element={<Request />} />
-                    </Route>
-                </Routes>
-            </BrowserRouter>
+          <BrowserRouter>
+    <Routes>
+        <Route path="/" element={<Body />}>
+
+            <Route path="feed" element={<Feed />} />
+
+            <Route path="login" element={<Login />} />
+
+            <Route path="signup" element={<Signup />} />
+
+            <Route path="profile" element={<Profile />} />
+
+            <Route path="connection" element={<Connection />} />
+
+            <Route path="request" element={<Request />} />
+
+        </Route>
+    </Routes>
+</BrowserRouter>
         </div>
     );
 };

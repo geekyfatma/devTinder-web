@@ -1,49 +1,100 @@
-import { useEffect, useState } from "react";
+
+import { useState } from "react";
 import axiosClient from "../utils/axiosClient";
 import { useDispatch } from "react-redux";
 import { addUser } from "../utils/userSlice";
 import { useNavigate } from "react-router-dom";
 
 const Login = () => {
-    const [emailId, setEmailId] = useState("aamir2@gmail.com")
-    const [password, setPassword] = useState("Aamir@12345")
+    const [emailId, setEmailId] = useState("");
+    const [password, setPassword] = useState("");
     const [errorMessage, setErrorMessage] = useState("");
-    const [successMessage, setSuccessMessage] = useState("");
     const [isLoading, setIsLoading] = useState(false);
-    const dispatch = useDispatch()
+
+    const dispatch = useDispatch();
     const navigate = useNavigate();
 
+    // const handleLogin = async (e) => {
+    //     e.preventDefault();
 
+    //     try {
+    //         setIsLoading(true);
+    //         setErrorMessage("");
+
+    //         const response = await axiosClient.post("/login", {
+    //             emailId,
+    //             password
+    //         });
+            
+    //         console.log("Login Response:", response.data);
+            
+    //         dispatch(addUser(response.data.data));
+    //         navigate("/feed");
+
+    //         const loggedInUser = response.data.data;
+
+    //         if (!loggedInUser) {
+    //             throw new Error("User details not received from server");
+    //         }
+
+    //         // Save user in Redux
+    //         dispatch(addUser(loggedInUser));
+
+    //         // Navigate to Feed
+    //         navigate("/feed");
+
+    //     } catch (err) {
+    //         console.log("Login Error:", err.response?.data || err);
+
+    //         setErrorMessage(
+    //             err.response?.data?.message ||
+    //             err.response?.data?.error ||
+    //             err.message
+    //         );
+
+    //     } finally {
+    //         setIsLoading(false);
+    //     }
+    // };
     const handleLogin = async (e) => {
-
         e.preventDefault();
-        setIsLoading(true);
-        setErrorMessage("");
-        setSuccessMessage("");
-
-
+    
         try {
+            setIsLoading(true);
+            setErrorMessage("");
+    
             const response = await axiosClient.post("/login", {
                 emailId,
                 password
             });
-            setSuccessMessage("Login successful!");
-            dispatch(addUser(response.data))
+    
+            console.log("Login Response:", response.data);
+    
+            const loggedInUser = response.data;
+    
+            if (!loggedInUser?._id) {
+                throw new Error("User details not received from server");
+            }
+    
+            // Save user in Redux
+            dispatch(addUser(loggedInUser));
+    
+            // Navigate to Feed
             navigate("/feed");
-
+    
         } catch (err) {
-            console.log("Full Error:", err.response?.data);
-        
+            console.log("Login Error:", err.response?.data || err);
+    
             setErrorMessage(
-                err.response?.data?.message || err.response?.data?.error || err.message
+                err.response?.data?.message ||
+                err.response?.data?.error ||
+                err.message
             );
-        
-
+    
         } finally {
             setIsLoading(false);
         }
     };
-
     return (
         <div className="min-h-[80vh] flex items-center justify-center p-5">
 
@@ -84,7 +135,7 @@ const Login = () => {
                         Login to your DevTinder account
                     </p>
 
-                    <form className="space-y-4 mt-6">
+                    <form onSubmit={handleLogin} className="space-y-4 mt-6">
 
                         <div>
                             <label className="label">
@@ -99,6 +150,7 @@ const Login = () => {
                                 placeholder="Enter your email"
                                 className="input input-bordered w-full"
                                 onChange={(e) => setEmailId(e.target.value)}
+                                required
                             />
                         </div>
 
@@ -115,38 +167,38 @@ const Login = () => {
                                 placeholder="Enter your password"
                                 className="input input-bordered w-full"
                                 onChange={(e) => setPassword(e.target.value)}
+                                required
                             />
                         </div>
+
                         {errorMessage && (
                             <div className="alert alert-error">
                                 {errorMessage}
                             </div>
                         )}
 
-                        {successMessage && (
-                            <div className="alert alert-success">
-                                {successMessage}
-                            </div>
-                        )}
-
                         <div className="flex justify-between items-center text-sm">
+
                             <label className="flex items-center gap-2 cursor-pointer">
-                                <input type="checkbox" className="checkbox checkbox-primary checkbox-sm" />
+                                <input
+                                    type="checkbox"
+                                    className="checkbox checkbox-primary checkbox-sm"
+                                />
                                 Remember me
                             </label>
 
                             <a className="link link-primary">
                                 Forgot Password?
                             </a>
+
                         </div>
 
                         <button
                             type="submit"
                             className="btn btn-primary w-full text-base mt-4"
-                            onClick={handleLogin}
-                            disabled={isLoading}>
-
-                            {isLoading ? "Loggin in..." : "Login"}
+                            disabled={isLoading}
+                        >
+                            {isLoading ? "Logging in..." : "Login"}
                         </button>
 
                     </form>
@@ -155,7 +207,11 @@ const Login = () => {
 
                     <p className="text-center text-sm">
                         Don't have an account?
-                        <a className="link link-secondary font-semibold ml-1">
+
+                        <a
+                            className="link link-secondary font-semibold ml-1 cursor-pointer"
+                            onClick={() => navigate("/signup")}
+                        >
                             Sign Up
                         </a>
                     </p>
