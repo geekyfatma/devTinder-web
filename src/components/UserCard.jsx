@@ -1,6 +1,12 @@
+import React, { useState } from "react";
+import axiosClient from "../utils/axiosClient";
+import { useDispatch } from "react-redux";
+import { removeUserFromFeed } from "../utils/feedSlice";
 
 const UserCard = ({ user }) => {
+
     const {
+        _id,
         firstName,
         lastName,
         age,
@@ -10,6 +16,29 @@ const UserCard = ({ user }) => {
         gender
     } = user;
 
+    const [isLoading, setIsLoading] = useState(false);
+
+    const dispatch = useDispatch();
+
+    const handleSendRequest = async (status, userId) => {
+        try {
+            setIsLoading(true);
+
+            const res = await axiosClient.post(
+                `/request/send/${status}/${userId}`,
+                {}
+            );
+
+            console.log(res.data);
+
+            dispatch(removeUserFromFeed(userId));
+
+        } catch (err) {
+            console.log(err.response?.data || err.message);
+        } finally {
+            setIsLoading(false);
+        }
+    };
     return (
         <div className="w-full max-w-sm bg-base-100 rounded-3xl overflow-hidden shadow-xl border border-base-300 hover:shadow-2xl hover:-translate-y-2 transition-all duration-300">
 
@@ -93,13 +122,21 @@ const UserCard = ({ user }) => {
                 {/* Action Buttons */}
                 <div className="flex gap-3 pt-3">
 
-                    <button className="btn btn-outline btn-error flex-1 rounded-xl">
-                        ✕ Ignore
-                    </button>
+                <button
+    className="btn btn-outline btn-error flex-1 rounded-xl"
+    onClick={() => handleSendRequest("ignored", _id)}
+    disabled={isLoading}
+>
+    {isLoading ? "Loading..." : "✕ Ignore"}
+</button>
 
-                    <button className="btn btn-primary flex-1 rounded-xl">
-                        ♥  Interested
-                    </button>
+<button
+    className="btn btn-primary flex-1 rounded-xl"
+    onClick={() => handleSendRequest("interested", _id)}
+    disabled={isLoading}
+>
+    {isLoading ? "Loading..." : "♥ Interested"}
+</button>
 
                 </div>
 
@@ -109,3 +146,5 @@ const UserCard = ({ user }) => {
 };
 
 export default UserCard;
+
+

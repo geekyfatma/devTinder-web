@@ -89,8 +89,8 @@ const Navbar = () => {
                 className="menu menu-sm dropdown-content bg-base-200 rounded-box z-50 mt-4 w-52 p-3 shadow-xl"
               >
                 <li><Link to="/profile">My Profile</Link></li>
-                <li><Link to="/connections">My Connections</Link></li>
-                <li><Link to="/requests">Requests</Link></li>
+                <li><Link to="/connection">My Connections</Link></li>
+                <li><Link to="/request">Requests</Link></li>
 
                 <div className="divider my-1"></div>
 
