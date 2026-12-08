@@ -46,8 +46,8 @@ const Navbar = () => {
           <div className="hidden md:flex flex-none">
             <ul className="menu menu-horizontal px-1 gap-2">
               <li><Link to="/">Home</Link></li>
-              <li><Link to="/connections">Connections</Link></li>
-              <li><Link to="/requests">Requests</Link></li>
+              <li><Link to="/connection">Connections</Link></li>
+              <li><Link to="/request">Requests</Link></li>
             </ul>
           </div>
 

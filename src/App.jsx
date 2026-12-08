@@ -8,6 +8,8 @@ import Login from "./pages/Login";
 import Feed from "./pages/Feed";
 import Profile from "./pages/Profile";
 import appStore from "./utils/appStore";
+import Connection from "./pages/Connection";
+import Request from "./pages/Request";
 
 const AppContent = () => {
     const theme = useSelector((store) => store.theme.mode);
@@ -23,6 +25,8 @@ const AppContent = () => {
                         <Route path="feed" element={<Feed />} />
                         <Route path="login" element={<Login />} />
                         <Route path="profile" element={<Profile />} />
+                        <Route path="connection" element={<Connection />} />
+                        <Route path="request" element={<Request />} />
                     </Route>
                 </Routes>
             </BrowserRouter>

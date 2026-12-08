@@ -27,8 +27,6 @@ const Login = () => {
                 emailId,
                 password
             });
-
-            console.log(response.data);
             setSuccessMessage("Login successful!");
             dispatch(addUser(response.data))
             navigate("/feed");
